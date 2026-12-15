@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/user.model');
+const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
 const { setAuthCookie, clearAuthCookie } = require('../utils/authCookie');
 const { setCsrfCookie, clearCsrfCookie, issueCsrfToken } = require('../utils/csrf');
@@ -88,6 +89,25 @@ const login = async (req, res, next) => {
   }
 };
 
+const demoLogin = async (req, res, next) => {
+  try {
+    if (!env.DEMO_USER_EMAIL) {
+      return next(new ApiError(503, 'Demo login is unavailable'));
+    }
+
+    const user = await User.findOne({ email: env.DEMO_USER_EMAIL });
+    if (!user || user.isActive === false || String(user.role).toUpperCase() !== 'USER') {
+      return next(new ApiError(503, 'Demo login is unavailable'));
+    }
+
+    setAuthCookie(res, user);
+    setCsrfCookie(res, String(user._id));
+    return res.json({ success: true, user: user.toPublicProfile() });
+  } catch (err) {
+    return next(err);
+  }
+};
+
 // NOTE on logout semantics: this clears the cookies. The JWT itself is
 // stateless, so a copy stolen before logout stays valid until it expires
 // (JWT_EXPIRES_IN, default 7d) — there is no server-side denylist in this
@@ -135,4 +155,4 @@ const csrfToken = async (req, res, next) => {
 };
 
 // Exported for tests / future token-versioning work; not a route.
-module.exports = { register, login, logout, me, csrfToken, dummyCompare };
+module.exports = { register, login, demoLogin, logout, me, csrfToken, dummyCompare };

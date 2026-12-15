@@ -16,6 +16,11 @@ export const authApi = {
     clearCsrfToken();
     return data.user;
   },
+  async demoLogin() {
+    const { data } = await api.post('/auth/demo-login');
+    clearCsrfToken();
+    return data.user;
+  },
   async register(details) {
     const { data } = await api.post('/auth/register', details);
     clearCsrfToken();

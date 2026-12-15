@@ -14,10 +14,11 @@ const schema = z.object({
 });
 
 export default function LoginPage() {
-  const { user, loading, login } = useAuth();
+  const { user, loading, login, demoLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState('');
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: { email: '', password: '' },
@@ -36,6 +37,19 @@ export default function LoginPage() {
     }
   }
 
+  async function submitDemo() {
+    setServerError('');
+    setDemoSubmitting(true);
+    try {
+      await demoLogin();
+      navigate(location.state?.from?.pathname || '/dashboard', { replace: true });
+    } catch (error) {
+      setServerError(apiErrorMessage(error));
+    } finally {
+      setDemoSubmitting(false);
+    }
+  }
+
   return (
     <AuthFrame
       eyebrow="Welcome back"
@@ -47,7 +61,10 @@ export default function LoginPage() {
       <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate>
         <Field id="email" label="Email address" type="email" autoComplete="email" placeholder="you@company.com" {...register('email')} error={errors.email?.message} />
         <Field id="password" label="Password" type="password" autoComplete="current-password" placeholder="Your password" {...register('password')} error={errors.password?.message} />
-        <Button type="submit" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</Button>
+        <Button type="submit" disabled={isSubmitting || demoSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'}</Button>
+        <Button type="button" variant="secondary" disabled={isSubmitting || demoSubmitting} onClick={submitDemo}>
+          {demoSubmitting ? 'Opening demo…' : 'Continue with demo account'}
+        </Button>
       </form>
     </AuthFrame>
   );

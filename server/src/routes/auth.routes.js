@@ -15,6 +15,7 @@ const optionalAuth = authMiddleware.optionalAuthMiddleware;
 router.get('/csrf-token', optionalAuth, authController.csrfToken);
 router.post('/register', registerLimiter, csrfProtection, registerRules, validate, authController.register);
 router.post('/login', loginLimiter, csrfProtection, loginRules, validate, authController.login);
+router.post('/demo-login', loginLimiter, csrfProtection, authController.demoLogin);
 router.post('/logout', authMiddleware, csrfProtection, authController.logout);
 router.get('/me', authMiddleware, authController.me);
 

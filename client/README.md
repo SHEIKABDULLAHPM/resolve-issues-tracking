@@ -45,3 +45,7 @@ from `GET /auth/csrf-token` and send it in the configured CSRF header. See
 [`../server/docs/auth-frontend-integration.md`](../server/docs/auth-frontend-integration.md)
 and [`../server/docs/issue-management.md`](../server/docs/issue-management.md)
 for the API contract and authorization rules.
+
+The login page's optional demo button signs in to the backend account configured
+with `DEMO_USER_EMAIL`. Configure that variable only for a dedicated, active
+`USER` account containing synthetic data.

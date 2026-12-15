@@ -28,6 +28,10 @@ const envSchema = z.object({
   // no path). Empty in production means same-origin only; in development/test
   // it falls back to the loopback defaults below.
   CLIENT_ORIGIN: z.string().default(''),
+  DEMO_USER_EMAIL: z.preprocess(
+    (value) => typeof value === 'string' ? value.trim().toLowerCase() || undefined : value,
+    z.string().email().optional(),
+  ),
 
   // Cookie deployment knobs. Secure is derived from NODE_ENV (on in
   // production) so a misconfigured deploy cannot accidentally ship the auth

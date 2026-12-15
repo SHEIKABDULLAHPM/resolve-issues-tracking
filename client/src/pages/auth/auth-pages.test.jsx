@@ -20,6 +20,7 @@ const baseAuth = {
   user: null,
   loading: false,
   login: vi.fn(async () => ({ id: 'u1', role: 'USER' })),
+  demoLogin: vi.fn(async () => ({ id: 'demo', role: 'USER' })),
   register: vi.fn(async () => ({ id: 'u1', role: 'USER' })),
   logout: vi.fn(),
 }
@@ -61,6 +62,17 @@ describe('LoginPage', () => {
       email: 'alice@example.com',
       password: 'supersecret1',
     })
+  })
+
+  it('signs in through the configured demo account', async () => {
+    const user = userEvent.setup()
+    const demoLogin = vi.fn(async () => ({ id: 'demo', role: 'USER' }))
+    mockUseAuth.mockReturnValue({ ...baseAuth, demoLogin })
+    renderWithRouter(<LoginPage />)
+
+    await user.click(screen.getByRole('button', { name: /continue with demo account/i }))
+
+    await waitFor(() => expect(demoLogin).toHaveBeenCalledTimes(1))
   })
 
   it('redirects an already-authenticated user away from the login page', () => {

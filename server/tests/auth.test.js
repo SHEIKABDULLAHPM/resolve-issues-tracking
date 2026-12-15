@@ -6,6 +6,7 @@ const {
   startTestDb, stopTestDb, resetDb, getApp,
   cookiesFrom, cookieHeader, fetchCsrf, tamper,
 } = require('./helpers/setup');
+const env = require('../src/config/env');
 
 let app;
 let User;
@@ -118,6 +119,77 @@ test('login: wrong password -> generic 401, no cookie', async () => {
   assert.equal(res.status, 401);
   assert.equal(res.body.message, 'Invalid credentials');
   assert.equal(cookiesFrom(res).access_token, undefined);
+});
+
+test('demo login is unavailable unless a demo USER is configured', async () => {
+  const previousEmail = env.DEMO_USER_EMAIL;
+  env.DEMO_USER_EMAIL = undefined;
+  try {
+    const { cookies, csrfToken } = await fetchCsrf(request, app);
+    const res = await request(app)
+      .post('/api/auth/demo-login')
+      .set('Cookie', cookieHeader(cookies))
+      .set('x-csrf-token', csrfToken)
+      .send({});
+
+    assert.equal(res.status, 503);
+    assert.equal(res.body.message, 'Demo login is unavailable');
+    assert.equal(cookiesFrom(res).access_token, undefined);
+  } finally {
+    env.DEMO_USER_EMAIL = previousEmail;
+  }
+});
+
+test('demo login authenticates only the configured active USER account', async () => {
+  const previousEmail = env.DEMO_USER_EMAIL;
+  env.DEMO_USER_EMAIL = 'demo@example.com';
+  try {
+    await User.create({
+      username: 'demo-user',
+      email: 'demo@example.com',
+      password: 'not-used-for-demo-login',
+      role: 'USER',
+    });
+    const { cookies, csrfToken } = await fetchCsrf(request, app);
+    const res = await request(app)
+      .post('/api/auth/demo-login')
+      .set('Cookie', cookieHeader(cookies))
+      .set('x-csrf-token', csrfToken)
+      .send({});
+
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.user.email, 'demo@example.com');
+    assert.equal(res.body.user.role, 'USER');
+    assert.equal(res.body.user.password, undefined);
+    assert.ok(cookiesFrom(res).access_token);
+  } finally {
+    env.DEMO_USER_EMAIL = previousEmail;
+  }
+});
+
+test('demo login refuses to authenticate an ADMIN account', async () => {
+  const previousEmail = env.DEMO_USER_EMAIL;
+  env.DEMO_USER_EMAIL = 'demo-admin@example.com';
+  try {
+    await User.create({
+      username: 'demo-admin',
+      email: 'demo-admin@example.com',
+      password: 'not-used-for-demo-login',
+      role: 'ADMIN',
+    });
+    const { cookies, csrfToken } = await fetchCsrf(request, app);
+    const res = await request(app)
+      .post('/api/auth/demo-login')
+      .set('Cookie', cookieHeader(cookies))
+      .set('x-csrf-token', csrfToken)
+      .send({});
+
+    assert.equal(res.status, 503);
+    assert.equal(res.body.message, 'Demo login is unavailable');
+    assert.equal(cookiesFrom(res).access_token, undefined);
+  } finally {
+    env.DEMO_USER_EMAIL = previousEmail;
+  }
 });
 
 test('login: unknown email -> same generic 401 (no user enumeration)', async () => {

@@ -34,6 +34,12 @@ export function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
+  const demoLogin = useCallback(async () => {
+    const nextUser = await authApi.demoLogin();
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
   const register = useCallback(async (details) => {
     const nextUser = await authApi.register(details);
     setUser(nextUser);
@@ -45,7 +51,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout }), [user, loading, login, register, logout]);
+  const value = useMemo(() => ({ user, loading, login, demoLogin, register, logout }), [user, loading, login, demoLogin, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

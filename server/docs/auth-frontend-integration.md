@@ -105,6 +105,15 @@ All API errors share `{ success:false, message, errors?:[{field,message}] }`:
   `credentials:'include'` + the CSRF header exactly as above.
 - Local dev defaults accept `localhost:5173` and `localhost:3000` origins.
 
+## Public demo login
+
+Set `DEMO_USER_EMAIL` on the backend to enable the login page's demo button. It
+must identify an existing, active `USER` account. The endpoint does not create
+accounts or accept a password; anyone can sign in as that account, so use a
+dedicated account with synthetic, non-sensitive data. Requests remain CSRF
+protected and share the login rate limit. If the variable is unset or points to
+an unavailable, inactive, or admin account, demo login is disabled.
+
 ## Client integration status
 
 - Axios sends cookies with `withCredentials`; it does not persist JWTs or build
