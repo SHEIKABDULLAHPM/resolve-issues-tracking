@@ -1,0 +1,9 @@
+# Dependencies & build output (also covered per-package, kept here as a safety net)
+node_modules/
+dist/
+*.log
+
+# Environment files — never commit secrets (.env.example files are committed)
+.env
+.env.local
+.env.*.local
