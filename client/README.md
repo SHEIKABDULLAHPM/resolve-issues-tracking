@@ -11,8 +11,11 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` to the backend API root (default:
-`http://localhost:3000/api`). The CSRF cookie/header names default to
+Set `VITE_API_BASE_URL` to the backend API root for local development (the
+example uses `http://localhost:3100/api`). Production builds use the same-origin
+`/api` path, which `vercel.json` rewrites to the deployed API. The Vercel project
+must use `client` as its root directory for this rewrite to apply. The CSRF
+cookie/header names default to
 `csrf_token` and `x-csrf-token`; if the backend overrides them, set matching
 `VITE_CSRF_COOKIE_NAME` and `VITE_CSRF_HEADER_NAME` values.
 
